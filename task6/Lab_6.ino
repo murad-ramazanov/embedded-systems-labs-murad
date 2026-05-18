@@ -21,12 +21,12 @@ const int SERVO_P1_ANGLE = 105;
 const int SERVO_P2_ANGLE = 15;
 const int SERVO_CENTER   = 60;
 
-// -------------------- Stepper --------------------
+// Stepper 
 const int STEPS_PER_REV = 2048; //numbers of steps for one revolution.
 Stepper tugStepper(STEPS_PER_REV, IN1_PIN, IN3_PIN, IN2_PIN, IN4_PIN); //use pins 4,6,5 and 7 in this specific order to activate the motor coils correctly
 const int ROUND_STEPPER_MOVE = 256; 
 
-// -------------------- Game settings --------------------
+// Game settings 
 const int TARGET_WINS = 3;
 const unsigned long FALSE_START_LOCKOUT_MS = 150; //lockout = "ignore period" after the result, basically the short pause after the system has already accepted a button event
 const unsigned long BUTTON_DEBOUNCE_MS = 25; // to filter mechanical button bouncing
