@@ -1,20 +1,3 @@
-/*
- * Lab 7 - Contactless Communication Security System
- *
- * State machine:
- *   WAITING  -> user types 4 digits + '#' on the keypad to set the lock code
- *   LOCKED   -> user enters the 4-digit code on the IR remote, confirm with OK/Power
- *   UNLOCKED -> RFID-RC522 listens for tags, UID is sent over Serial
- *
- * Keypad shortcuts:
- *   '#'  while UNLOCKED -> re-lock with the same code (back to LOCKED)
- *   '*'  in any state   -> full reset back to WAITING (clears the saved code)
- *
- * Required libraries (install via Library Manager):
- *   - Keypad           (Mark Stanley / Alexander Brevig)
- *   - IRremote         (Armin Joachimsmeyer, v3.x)
- *   - MFRC522          (GithubCommunity)
- */
 
 #include <Keypad.h>
 #define DECODE_NEC //focus on NEC protocol decoding
@@ -22,7 +5,7 @@
 #include <SPI.h>
 #include <MFRC522.h>
 
-// ---------------- Pin map ----------------
+// Pin map 
 // Keypad 4x4 (membrane)
 const byte ROWS = 4;
 const byte COLS = 4;
@@ -48,7 +31,7 @@ const uint8_t RFID_SS_PIN  = 10; //MOSI, MISO, and SCK are handled by SPI.begin(
 const uint8_t RFID_RST_PIN = 9;
 MFRC522 rfid(RFID_SS_PIN, RFID_RST_PIN);
 
-// ---------------- State ----------------
+// State
 enum SysState { WAITING, LOCKED, UNLOCKED }; // enum = enumeration => creates a set of named states
 SysState state = WAITING;
 
@@ -62,7 +45,7 @@ uint8_t inputLen = 0;
 unsigned long lastBlinkMs = 0;
 bool blinkOn = false; //false = LEDs currently OFF
 
-// ---------------- Helpers ----------------
+// Helpers
 void clearInput() {
   inputLen = 0;
   inputBuf[0] = '\0'; // empty string from the first character
@@ -114,7 +97,7 @@ void goUnlocked() {
   announceState();
 }
 
-// ---------------- IR remote -> digit map ----------------
+// IR remote -> digit map 
 // Elegoo / generic NEC remote. The IRremote v3 library reports the command byte
 // in IrReceiver.decodedIRData.command. Numeric keys 0-9 are below; we only care
 // about digits and the OK/confirm key.
@@ -136,7 +119,7 @@ char irCommandToChar(uint8_t cmd) { //decoder IR command
   }
 }
 
-// ---------------- Setup ----------------
+// Setup 
 void setup() {
   Serial.begin(115200);
 
@@ -156,7 +139,7 @@ void setup() {
   announceState(); // waiting state
 }
 
-// ---------------- WAITING handler ----------------
+//  WAITING handler
 void handleWaiting(char k) { // proceeds the key
   if (!k) return; // if no key was pressed => return
   if (k >= '0' && k <= '9' && inputLen < CODE_LEN) {
@@ -173,7 +156,7 @@ void handleWaiting(char k) { // proceeds the key
   }
 }
 
-// ---------------- LOCKED handler (IR remote) ----------------
+// LOCKED handler (IR remote) 
 void handleLockedIR(char k) { // k converted from IR command into a character by irCommandToChar()
   if (!k) return;
   if (k == '*') {
@@ -200,7 +183,7 @@ void handleLockedIR(char k) { // k converted from IR command into a character by
   }
 }
 
-// ---------------- UNLOCKED handler (RFID) ----------------
+// UNLOCKED handler (RFID) 
 void handleUnlockedRFID() {
   if (!rfid.PICC_IsNewCardPresent()) return; //PICC is the card/tag side
   if (!rfid.PICC_ReadCardSerial())   return;
@@ -229,7 +212,7 @@ void updateLeds() {
   // LOCKED and UNLOCKED LED states are set on transition
 }
 
-// ---------------- Main loop ----------------
+// Main loop 
 void loop() {
   updateLeds();
 
